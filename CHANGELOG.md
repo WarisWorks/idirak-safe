@@ -6,11 +6,12 @@ Notable changes to Idirak Safe. The project is pre-alpha and does not yet promis
 
 ### Fixed
 
+- On filesystems without hard links, such as FAT or exFAT drives, a write without `--force` is now refused. The fallback added earlier in this cycle reserved the output name and then renamed over it, which left a window in which a concurrent writer's file could be overwritten or deleted. `--force` still works on those filesystems.
+
 - SRT and WebVTT exports no longer let transcript text create an extra cue: blank lines inside a segment are dropped and WebVTT output escapes `&`, `<`, and `>`.
 - TXT export keeps one segment per line when segment text contains line breaks.
 - A transcript JSON file with an oversized number or extreme nesting now produces a validation error instead of a traceback.
 - Model verification reports a symbolic link consistently, independent of directory listing order.
-- Writing a new output file works on filesystems without hard links, such as FAT or exFAT drives.
 
 ### Changed
 

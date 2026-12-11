@@ -19,7 +19,7 @@ Version 0.2.0a0 provides:
 - a single draft transcript segment covering the full input duration;
 - deterministic local export to TXT, SRT, VTT, or normalized JSON;
 - subtitle exports that escape WebVTT markup and drop blank lines, so transcript text cannot forge an extra cue;
-- atomic output writes that preserve existing files unless `--force` is passed, including on filesystems without hard links; and
+- atomic output writes that preserve existing files unless `--force` is passed; and
 - no telemetry, upload path, remote ASR API, or network fallback during transcription.
 
 The following are not implemented:
@@ -128,7 +128,7 @@ idirak-safe transcribe sample.wav \
   --output sample.transcript.json
 ```
 
-Supported output formats are `txt`, `srt`, `vtt`, and `json`. The current backend produces one segment from `0.0` to the audio duration; it does not produce word-level or sentence-level timing. Existing outputs are not replaced unless `--force` is supplied, and the output path may not be the audio input path.
+Supported output formats are `txt`, `srt`, `vtt`, and `json`. Writing a new output without `--force` needs a filesystem that supports hard links. On FAT or exFAT drives the command refuses rather than risk replacing another file; write to a different filesystem, or pass `--force` to accept atomic replacement of the output path. The current backend produces one segment from `0.0` to the audio duration; it does not produce word-level or sentence-level timing. Existing outputs are not replaced unless `--force` is supplied, and the output path may not be the audio input path.
 
 At transcription time, the backend sets Hugging Face and Transformers offline flags before importing those libraries, loads only from `--model-dir` with `local_files_only=True`, refuses remote model code, requires Safetensors, and moves the model to CPU. It does not download weights or call a remote API.
 
