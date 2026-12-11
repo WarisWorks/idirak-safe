@@ -23,33 +23,30 @@ def _sync_directory(directory: Path) -> None:
 
 
 def _publish_without_replacing(temporary: Path, target: Path) -> None:
-    """Move a finished temporary file to ``target`` only if it does not exist."""
+    """Move a finished temporary file to ``target`` only if it does not exist.
+
+    A hard link is the only portable operation that both publishes a complete
+    file and refuses to replace an existing one in a single step. Where the
+    filesystem cannot create hard links, such as FAT or exFAT removable media,
+    no equally safe fallback exists: reserving the name and then renaming over
+    it leaves a window in which another writer's file could be replaced or
+    deleted, and writing directly into the reserved name can leave a partial
+    transcript after a crash. The write is therefore refused instead.
+    """
 
     exists_message = f"output already exists: {target}; pass --force to replace it"
     try:
         os.link(temporary, target)
-        return
     except FileExistsError as error:
         raise FileExistsError(exists_message) from error
-    except OSError:
-        # Hard links are unavailable on some filesystems, such as FAT/exFAT
-        # removable drives. Fall back to an exclusive reservation below.
-        pass
-
-    try:
-        descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError as error:
-        raise FileExistsError(exists_message) from error
-    os.close(descriptor)
-    try:
-        os.replace(temporary, target)
-    except BaseException:
-        # Only the empty reservation created above is removed here.
-        try:
-            os.unlink(target)
-        except OSError:
-            pass
-        raise
+    except OSError as error:
+        if os.path.lexists(target):
+            raise FileExistsError(exists_message) from error
+        raise OSError(
+            "this output filesystem does not support creating a new file without "
+            "a risk of replacing another file; write to a different filesystem, "
+            "or pass --force to accept atomic replacement of the output path"
+        ) from error
 
 
 def atomic_write_text(

@@ -40,27 +40,35 @@ class AtomicWriteTests(unittest.TestCase):
                 atomic_write_text(output, "third")
             self.assertEqual([item.name for item in Path(directory).iterdir()], ["output.txt"])
 
-    def test_falls_back_when_hard_links_are_unsupported(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "output.txt"
-            with patch("idirak_safe.storage.os.link", side_effect=PermissionError):
-                atomic_write_text(output, "ئۇيغۇرچە\n")
-                self.assertEqual(output.read_text(encoding="utf-8"), "ئۇيغۇرچە\n")
-                with self.assertRaisesRegex(FileExistsError, "--force"):
-                    atomic_write_text(output, "replacement")
-            self.assertEqual(output.read_text(encoding="utf-8"), "ئۇيغۇرچە\n")
-            self.assertEqual([item.name for item in Path(directory).iterdir()], ["output.txt"])
-
-    def test_failed_fallback_removes_only_its_reservation(self) -> None:
+    def test_refuses_when_hard_links_are_unsupported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "output.txt"
             with (
                 patch("idirak_safe.storage.os.link", side_effect=PermissionError),
-                patch("idirak_safe.storage.os.replace", side_effect=OSError("disk")),
-                self.assertRaisesRegex(OSError, "disk"),
+                self.assertRaisesRegex(OSError, "different filesystem"),
             ):
                 atomic_write_text(output, "content")
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_existing_output_is_reported_when_hard_links_are_unsupported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output.txt"
+            output.write_text("original", encoding="utf-8")
+            with (
+                patch("idirak_safe.storage.os.link", side_effect=PermissionError),
+                self.assertRaisesRegex(FileExistsError, "--force"),
+            ):
+                atomic_write_text(output, "replacement")
+            self.assertEqual(output.read_text(encoding="utf-8"), "original")
+            self.assertEqual([item.name for item in Path(directory).iterdir()], ["output.txt"])
+
+    def test_force_still_works_when_hard_links_are_unsupported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output.txt"
+            with patch("idirak_safe.storage.os.link", side_effect=PermissionError):
+                atomic_write_text(output, "ئۇيغۇرچە\n", overwrite=True)
+            self.assertEqual(output.read_text(encoding="utf-8"), "ئۇيغۇرچە\n")
+            self.assertEqual([item.name for item in Path(directory).iterdir()], ["output.txt"])
 
     def test_rejects_directory_output(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
