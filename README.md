@@ -170,6 +170,10 @@ This conversion validates and reformats existing text; it does not perform speec
 
 The transcript file must be UTF-8 and at most 8 MiB. Control characters are rejected everywhere except tabs and line breaks inside segment `text`. In TXT output each segment is joined onto one line; in SRT and VTT output blank lines inside a segment are dropped, and VTT output escapes `&`, `<`, and `>`. JSON output keeps the validated text unchanged.
 
+## Evaluate locally
+
+Use the [local evaluation quickstart](docs/EVALUATION.md) to try the four export formats without a model, then document an optional offline speech smoke test on non-sensitive audio. Neither step establishes field readiness.
+
 ## Run tests
 
 ```bash
