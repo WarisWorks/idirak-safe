@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from .asr import BackendExecutionError, BackendUnavailableError
+from .asr import BackendExecutionError, BackendUnavailableError, EmptyTranscriptionError
 from .audio import PCM16Audio, read_pcm16_wav
 from .model import Segment, Transcript, TranscriptValidationError
 from .model_files import ModelManifest, verify_model_directory
@@ -76,10 +76,15 @@ class HFWav2Vec2Backend:
     def __init__(self, *, model_dir: Path) -> None:
         self.model_dir = Path(model_dir)
         self.manifest: ModelManifest = verify_model_directory(self.model_dir)
+        self._dependencies: tuple[Any, Any, Any, Any] | None = None
 
     def transcribe(self, audio_path: Path) -> Transcript:
         audio = read_pcm16_wav(audio_path)
-        numpy, torch, processor_class, model_class = _load_dependencies()
+        if self._dependencies is None:
+            self._dependencies = _load_dependencies()
+        elif not all(os.environ.get(key) == value for key, value in _OFFLINE_ENVIRONMENT.items()):
+            raise BackendUnavailableError("offline environment changed during local ASR")
+        numpy, torch, processor_class, model_class = self._dependencies
 
         try:
             processor = processor_class.from_pretrained(
@@ -114,7 +119,7 @@ class HFWav2Vec2Backend:
             ) from error
 
         if not text:
-            raise BackendExecutionError(
+            raise EmptyTranscriptionError(
                 "local ASR produced no text; no transcript was written"
             )
         if len(text) > 100_000 or any(ord(character) < 32 for character in text):

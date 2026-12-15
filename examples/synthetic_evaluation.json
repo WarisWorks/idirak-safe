@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "purpose": "synthetic",
+  "split": "synthetic",
+  "samples": [
+    {
+      "id": "synthetic-01",
+      "reference": "ياخشىمۇسىز، دوستۇم!",
+      "hypothesis": "ياخشىمۇسىز دوستۇم"
+    },
+    {
+      "id": "synthetic-02",
+      "reference": "بۇ كىتاب",
+      "hypothesis": "بۇكىتاب"
+    },
+    {
+      "id": "synthetic-03",
+      "reference": "مەن بارىمەن",
+      "hypothesis": ""
+    }
+  ]
+}

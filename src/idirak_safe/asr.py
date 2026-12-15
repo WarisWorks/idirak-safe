@@ -20,6 +20,10 @@ class BackendExecutionError(ASRError):
     """Raised when local inference cannot produce a safe result."""
 
 
+class EmptyTranscriptionError(BackendExecutionError):
+    """A completed decode returned no text (not an execution failure)."""
+
+
 class ASRBackend(Protocol):
     backend_id: str
 
