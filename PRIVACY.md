@@ -60,3 +60,7 @@ No current pre-alpha build should be relied on for safety-critical or human-righ
 ## Changes and questions
 
 Privacy-relevant changes should update this file, [THREAT_MODEL.md](THREAT_MODEL.md), and the relevant release notes. Do not include sensitive personal information in a public issue. The private security contact will be confirmed before the first usable release; see [SECURITY.md](SECURITY.md).
+
+## Local evaluation artifacts
+
+The optional `evaluate score` and `evaluate run` commands read explicitly selected local evaluation manifests. Real speech requires operator attestation of a completed data-card review; it is not verified by the software. The run verifies the model before reading audio, uses the existing offline CPU adapter, and writes only a new aggregate report (no raw hypotheses, references, audio paths or sample IDs). Manifest files, raw audio, private review records and aggregate reports are still local artifacts with privacy risks; a manifest hash and machine metadata can be linkable. Keep them outside the repository and cloud-synced folders, under appropriate access and retention controls. The tooling is not an anonymizer, OS network sandbox, or sensitive-use approval. See [local evaluation instructions](docs/EVALUATION.md).

@@ -172,7 +172,7 @@ The transcript file must be UTF-8 and at most 8 MiB. Control characters are reje
 
 ## Evaluate locally
 
-Use the [local evaluation quickstart](docs/EVALUATION.md) to try the four export formats without a model, then document an optional offline speech smoke test on non-sensitive audio. Neither step establishes field readiness.
+Use the [local evaluation quickstart](docs/EVALUATION.md) to try exports and an optional offline smoke test. The dependency-free `idirak-safe evaluate score` command calculates versioned Uyghur CER/WER from supplied text pairs; `idirak-safe evaluate run` evaluates the verified local ASR on reviewed licensed, non-sensitive speech and records aggregate performance. Follow the data-card review and reproducible manifest instructions in the guide. Synthetic regression results and upstream self-reports are not independently measured speech accuracy. None of these steps establishes field readiness.
 
 ## Run tests
 
@@ -180,7 +180,7 @@ Use the [local evaluation quickstart](docs/EVALUATION.md) to try the four export
 python -m unittest discover -s tests -v
 ```
 
-The unit tests exercise input constraints, manifest verification, offline loader options, greedy CTC decoding, transcript validation, failure behavior, exporters, and output writing. A network-policy test checks that the package source imports no networking or subprocess modules and that `doctor`, `verify-model`, and `export` complete with Python sockets disabled. That is an in-process guard, not an operating-system network sandbox, and it does not cover the optional PyTorch/Transformers stack. The tests do not independently measure ASR accuracy or constitute a security audit.
+The unit tests exercise input constraints, manifest verification, offline loader options, greedy CTC decoding, transcript validation, failure behavior, exporters, output writing, and synthetic evaluation metrics and mocked evaluation failures. A network-policy test checks that the package source imports no networking or subprocess modules and that `doctor`, `verify-model`, and `export` complete with Python sockets disabled. The synthetic scorer also runs with Python sockets disabled. That is an in-process guard, not an operating-system network sandbox, and it does not cover the optional PyTorch/Transformers stack. The tests do not independently measure ASR accuracy or constitute a security audit.
 
 ## Safe-use limitations
 

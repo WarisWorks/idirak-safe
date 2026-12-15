@@ -23,6 +23,8 @@ Notable changes to Idirak Safe. The project is pre-alpha and does not yet promis
 
 ### Added
 
+- Local evaluation commands for versioned Uyghur CER/WER, aggregate edit and boundary counts, empty/failure coverage, and verified-model benchmark timing for reviewed non-sensitive speech. Includes a synthetic regression fixture and reproducible instructions; no new human speech data or accuracy measurements.
+
 - `idirak-safe --version`.
 - In-process network-policy regression tests.
 

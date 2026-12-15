@@ -121,6 +121,8 @@ Public evaluation artifacts must contain no sensitive personal information or un
 
 ## Planned independent evaluation
 
+The [local evaluation toolkit](EVALUATION.md#3-run-the-model-free-scoring-regression) provides versioned normalized and literal CER/WER, aggregate counts, a synthetic text regression, and a verified-model runner with end-to-end backend timing and reproducibility metadata. It does not include a speech dataset or new speech-accuracy measurement, verify permission or independence, or reproduce the upstream result. The consent and split review, manual error analysis and uncertainty assessment remain necessary.
+
 The first reproducible evaluation should:
 
 1. pin the model revision, all seven file hashes, runtime versions, greedy CTC decoding, hardware, and normalization code;

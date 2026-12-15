@@ -82,6 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
     transcribe_parser.add_argument(
         "--force", action="store_true", help="replace an existing output file"
     )
+    from .evaluation import add_arguments
+
+    add_arguments(subparsers.add_parser("evaluate", help="score text or evaluate reviewed local speech"))
     return parser
 
 
@@ -108,6 +111,7 @@ def _doctor() -> int:
     print(f"Idirak Safe {__version__} (pre-alpha)")
     print("Implemented: local transcript validation and TXT/SRT/VTT/JSON export")
     print("Experimental: verified local Wav2Vec2 ASR for short strict PCM WAV input")
+    print("Evaluation: local aggregate CER/WER scoring and reviewed speech benchmark")
     print(f"Pinned model: {manifest.model_id} at revision {manifest.revision}")
     if missing:
         print(
@@ -161,6 +165,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
 
     try:
+        if arguments.command == "evaluate":
+            from .evaluation import execute
+
+            return execute(arguments)
         if arguments.command == "doctor":
             return _doctor()
         if arguments.command == "export":

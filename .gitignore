@@ -29,3 +29,7 @@ dist/
 *.ggml
 *.gguf
 /models/
+
+# Local evaluation work (prefer a private directory outside this checkout)
+/evaluation-local/
+/evaluation-results/

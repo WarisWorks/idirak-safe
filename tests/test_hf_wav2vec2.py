@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-from idirak_safe.asr import BackendExecutionError, BackendUnavailableError
+from idirak_safe.asr import BackendExecutionError, BackendUnavailableError, EmptyTranscriptionError
 from idirak_safe.audio import PCM16Audio
 from idirak_safe.hf_wav2vec2 import (
     HFWav2Vec2Backend,
@@ -95,8 +95,32 @@ class HFWav2Vec2Tests(unittest.TestCase):
                 return_value=(FakeNumpy, fake_torch, processor_factory, model_factory),
             ),
         ):
-            with self.assertRaisesRegex(BackendExecutionError, "produced no text"):
+            with self.assertRaisesRegex(EmptyTranscriptionError, "produced no text"):
                 self._backend().transcribe(Path("sample.wav"))
+
+    def test_batch_reuses_only_offline_dependency_imports(self) -> None:
+        processor_factory = MagicMock()
+        processor_factory.from_pretrained.return_value = FakeProcessor()
+        model = MagicMock(return_value=SimpleNamespace(logits="logits"))
+        model_factory = MagicMock()
+        model_factory.from_pretrained.return_value = model
+        fake_torch = SimpleNamespace(inference_mode=lambda: nullcontext(), argmax=MagicMock())
+        audio = PCM16Audio(pcm=b"\0\0" * 160, sample_rate=16_000, frame_count=160)
+        backend = self._backend()
+        with (
+            patch.dict(os.environ, _OFFLINE_ENVIRONMENT, clear=True),
+            patch("idirak_safe.hf_wav2vec2.read_pcm16_wav", return_value=audio),
+            patch("idirak_safe.hf_wav2vec2._load_dependencies",
+                  return_value=(FakeNumpy, fake_torch, processor_factory, model_factory)) as loader,
+        ):
+            backend.transcribe(Path("sample-1.wav"))
+            backend.transcribe(Path("sample-2.wav"))
+            loader.assert_called_once()
+            self.assertEqual(model_factory.from_pretrained.call_count, 2)
+            os.environ["HF_HUB_OFFLINE"] = "0"
+            with self.assertRaisesRegex(BackendUnavailableError, "offline environment changed"):
+                backend.transcribe(Path("sample-3.wav"))
+            self.assertEqual(model_factory.from_pretrained.call_count, 2)
 
     def test_verifies_model_before_opening_audio(self) -> None:
         with (
